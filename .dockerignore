@@ -1,0 +1,9 @@
+node_modules
+dist
+public
+src
+.git
+.env
+.env.*
+firebase-debug.log
+*.log

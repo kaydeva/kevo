@@ -1,28 +1,25 @@
 // ── PageTransition ────────────────────────────────────────────────────────
-// Wraps every route page in a consistent enter/exit animation.
+// Snappy, GPU-only enter/exit animation across routes.
 import { motion } from "framer-motion";
 
 const pageVariants = {
   initial: {
     opacity: 0,
-    scale: 0.98,
-    filter: "blur(8px)",
+    y: 8,
   },
   animate: {
     opacity: 1,
-    scale: 1,
-    filter: "blur(0px)",
+    y: 0,
     transition: {
-      duration: 0.6,
+      duration: 0.22,
       ease: [0.16, 1, 0.3, 1],
     },
   },
   exit: {
     opacity: 0,
-    scale: 1.04,
-    filter: "blur(6px)",
+    y: -6,
     transition: {
-      duration: 0.4,
+      duration: 0.14,
       ease: [0.16, 1, 0.3, 1],
     },
   },

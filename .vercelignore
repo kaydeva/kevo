@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.env
+.env.*
+server.js
+server
+Dockerfile
+DockerFile
+firebase-debug.log
+*.log

@@ -15,20 +15,22 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  
+
   // Navigation visibility state (scroll-to-hide)
   const [visible, setVisible] = useState(true);
-  // Transparency state (transparent at top of home page)
-  const [isTransparent, setIsTransparent] = useState(location.pathname === "/");
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const isTransparent = location.pathname === "/" && !scrolledPastHero;
 
   const lastScrollY = useRef(0);
 
   useEffect(() => {
-    // Reset state on location change
-    setIsTransparent(location.pathname === "/");
-    setMenuOpen(false);
-    setVisible(true);
     lastScrollY.current = window.scrollY;
+    const rafId = requestAnimationFrame(() => {
+      setScrolledPastHero(window.scrollY >= 200);
+      setMenuOpen(false);
+      setVisible(true);
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -37,26 +39,17 @@ export const Navbar = () => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
-      // 1. Transparency logic (homepage only)
-      if (location.pathname === "/") {
-        // Transparent at top, fade-in past hero / 200px
-        setIsTransparent(currentScrollY < 200);
-      } else {
-        setIsTransparent(false);
-      }
+      setScrolledPastHero(currentScrollY >= 200);
 
-      // 2. Hide on scroll down, show on scroll up logic
+      // Hide on scroll down, show on scroll up logic
       if (currentScrollY > 120) {
         if (currentScrollY > lastScrollY.current) {
-          // Scrolling down -> hide navbar
           setVisible(false);
-          setMenuOpen(false); // Close mobile menu when scrolling down
+          setMenuOpen(false);
         } else {
-          // Scrolling up -> show navbar
           setVisible(true);
         }
       } else {
-        // Keep visible near the top
         setVisible(true);
       }
 
@@ -84,8 +77,8 @@ export const Navbar = () => {
     <nav
       className="fixed top-4 left-1/2 z-[100] w-[95%] max-w-5xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
       style={{
-        transform: visible 
-          ? "translate(-50%, 0) scale(1)" 
+        transform: visible
+          ? "translate(-50%, 0) scale(1)"
           : "translate(-50%, -100px) scale(0.95)",
         opacity: visible ? 1 : 0,
         pointerEvents: visible ? "auto" : "none",
@@ -114,11 +107,10 @@ export const Navbar = () => {
             <button
               key={link.path}
               onClick={() => navigate(link.path)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                location.pathname === link.path
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${location.pathname === link.path
                   ? "text-cyan-400 bg-cyan-400/10"
                   : "text-white/60 hover:text-white hover:bg-white/[0.04]"
-              }`}
+                }`}
             >
               {link.label}
             </button>
@@ -170,11 +162,10 @@ export const Navbar = () => {
                     navigate(link.path);
                     setMenuOpen(false);
                   }}
-                  className={`block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                    location.pathname === link.path
+                  className={`block w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${location.pathname === link.path
                       ? "text-cyan-400 bg-cyan-400/10"
                       : "text-white/60 hover:text-white hover:bg-white/[0.04]"
-                  }`}
+                    }`}
                 >
                   {link.label}
                 </button>
